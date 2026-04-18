@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Inbox</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .email { border: 1px solid #ccc; margin: 10px 0; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>AI Inbox</h1>
+    <button onclick="loadEmails()">Load Emails</button>
+    <div id="emails"></div>
+    
+    <script>
+        async function loadEmails() {
+            try {
+                const response = await fetch('/api/v1/emails?limit=10');
+                const data = await response.json();
+                
+                let html = `<h3>Found ${data.emails.length} emails:</h3>`;
+                data.emails.forEach(email => {
+                    html += `
+                        <div class="email">
+                            <strong>${email.subject || '(No Subject)'}</strong><br>
+                            From: ${email.sender || 'Unknown'}<br>
+                            ${(email.body || '').substring(0, 100)}...
+                        </div>
+                    `;
+                });
+                document.getElementById('emails').innerHTML = html;
+                
+            } catch (error) {
+                document.getElementById('emails').innerHTML = 
+                    `<p style="color:red">Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Load on startup
+        loadEmails();
+    </script>
+</body>
+</html>

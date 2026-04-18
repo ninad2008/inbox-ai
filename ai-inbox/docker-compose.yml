@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./app.db
+      - OLLAMA_HOST=http://ollama:11434
+    volumes:
+      - ./backend/app.db:/app/app.db
+      - ./backend/.env:/app/.env
+    depends_on:
+      - redis
+      - ollama
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  celery:
+    build: ./backend
+    command: celery -A app.celery_app worker --loglevel=info
+    environment:
+      - DATABASE_URL=sqlite:///./app.db
+    volumes:
+      - ./backend/app.db:/app/app.db
+    depends_on:
+      - redis
+      - backend
+
+volumes:
+  ollama_data:
